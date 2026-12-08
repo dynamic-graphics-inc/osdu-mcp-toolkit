@@ -355,17 +355,15 @@ prompts to the agent, so v1 puts the essential guidance in the server's single
 
 1. **Name and home.** The project needs a name; "OSDU" in it raises a trademark
    question if it's not hosted by OSDU. It also needs a home: GitHub first, or the OSDU
-   GitLab. Raise both in the OSDU AI meetings before creating the repo.
-2. **Rust and the community.** Is Rust acceptable to OSDU contributors? Ask in the same
-   meetings.
-3. **Token persistence.** Sign in every session (in memory only, as `cv_mcpserver` does
+   GitLab.
+2. **Token persistence.** Sign in every session (in memory only, as `cv_mcpserver` does
    today), or persist an encrypted cache? Options: DPAPI-encrypted file on Windows, or
    the OS keyring via the `keyring` crate. Windows Credential Manager limits blob size,
    which may be too small for Entra refresh tokens. This may become moot once the
    sign-in helper exists.
-4. **Storage record fetch.** Is a `get_record(id)` tool needed in v1, or is
+3. **Storage record fetch.** Is a `get_record(id)` tool needed in v1, or is
    `search_records` with `id:"..."` enough?
-5. **Seismic field filter.** Does `SeismicTraceData` carry `FieldID`? (§6.4.)
-6. **Horizons and surfaces stored outside RDDMS.** Are there horizon or surface kinds in
+4. **Seismic field filter.** Does `SeismicTraceData` carry `FieldID`? (§6.4.)
+5. **Horizons and surfaces stored outside RDDMS.** Are there horizon or surface kinds in
    the Search index worth a dedicated tool in v1, or does `search_records` cover them
    until there's demand?
