@@ -10,7 +10,7 @@
 
 ## Direct Installation
 
-To directly download and install this package from github without setting up a local development environment, you can use the following command:
+To run the released package from PyPI without setting up a local development environment, add this to your VS Code MCP configuration:
 
 ```json
 {
@@ -18,11 +18,7 @@ To directly download and install this package from github without setting up a l
     "osdu-mcp-toolkit": {
       "type": "stdio",
       "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit@main",
-        "osdu-mcp-toolkit"
-      ],
+      "args": ["osdu-mcp-toolkit"],
       "env": {
         "OSDU_GRANT_TYPE": "authorization_code",
         "OSDU_BASE_URL": "https://your-osdu.com",

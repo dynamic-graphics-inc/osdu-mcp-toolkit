@@ -17,13 +17,14 @@ The server supports one authentication method: the OAuth authorization code gran
 
 **Example:**
 ```bash
-claude mcp add osdu-mcp-toolkit uvx --from /path/to/osdu_mcp_toolkit.whl osdu-mcp-toolkit \
+claude mcp add osdu-mcp-toolkit \
   -e "OSDU_GRANT_TYPE=authorization_code" \
   -e "OSDU_BASE_URL=https://your-osdu.com" \
   -e "OSDU_PARTITION_ID=your-partition" \
   -e "OSDU_AUTH_CLIENT_ID=your-osdu-app-id" \
   -e "OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/your-tenant-id" \
-  -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default"
+  -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default" \
+  -- uvx osdu-mcp-toolkit
 ```
 
 **How it works:**
@@ -47,7 +48,7 @@ Use this when the app registration can't be a public client, for example when it
 
 **Example:**
 ```bash
-claude mcp add osdu-mcp-toolkit uvx --from /path/to/osdu_mcp_toolkit.whl osdu-mcp-toolkit \
+claude mcp add osdu-mcp-toolkit \
   -e "OSDU_GRANT_TYPE=authorization_code" \
   -e "OSDU_BASE_URL=https://your-osdu.com" \
   -e "OSDU_PARTITION_ID=your-partition" \
@@ -55,7 +56,8 @@ claude mcp add osdu-mcp-toolkit uvx --from /path/to/osdu_mcp_toolkit.whl osdu-mc
   -e "OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/your-tenant-id" \
   -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default" \
   -e "OSDU_AUTH_CLIENT_SECRET=your-client-secret-value" \
-  -e "OSDU_AUTH_REDIRECT_URL=http://localhost:8400"
+  -e "OSDU_AUTH_REDIRECT_URL=http://localhost:8400" \
+  -- uvx osdu-mcp-toolkit
 ```
 
 **Keep the secret safe:** your MCP client stores it in plain text in its configuration file (for Claude Code, `~/.claude.json`, or `.mcp.json` for project scope). Don't commit that file, and replace the secret before it expires.

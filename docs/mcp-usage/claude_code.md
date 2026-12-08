@@ -18,5 +18,5 @@ claude mcp add osdu-mcp-toolkit \
   -e "OSDU_AUTH_CLIENT_ID=your-client-id" \
   -e "OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/your-tenant-id" \
   -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default" \
-  -- uvx --from "git+https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit@main" osdu-mcp-toolkit
+  -- uvx osdu-mcp-toolkit
 ```
