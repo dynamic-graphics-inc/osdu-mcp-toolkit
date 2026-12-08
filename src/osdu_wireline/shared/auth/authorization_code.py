@@ -23,7 +23,7 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Union
+from typing import Any
 from urllib.parse import urlparse
 
 import msal
@@ -65,7 +65,7 @@ _REDIRECT_MISMATCH_CODES = {50011, 500113}
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1"}
 
 # Either kind of MSAL client; both share the sign-in and silent-refresh calls.
-_MsalApp = Union[msal.PublicClientApplication, msal.ConfidentialClientApplication]
+type _MsalApp = msal.PublicClientApplication | msal.ConfidentialClientApplication
 
 _AUTHORITY_MESSAGE = (
     "Azure did not recognize the authority. Please verify "
