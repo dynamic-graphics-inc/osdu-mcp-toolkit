@@ -60,6 +60,11 @@ This server currently uses stdio for communication with MCP clients. Below are e
  - [Claude Desktop](./docs/mcp-usage/claude_desktop.md)
  - [VS Code](./docs/mcp-usage/vs_code.md)
 
+The examples run the package from [PyPI](https://pypi.org/project/osdu-mcp-toolkit/) with
+`uvx osdu-mcp-toolkit`. uvx reuses the version it cached first; to move to the newest release,
+use `osdu-mcp-toolkit@latest` instead, and to pin one, `osdu-mcp-toolkit==<version>`. Release
+notes and wheels are on the [GitHub Releases](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/releases) page.
+
 ## Authentication
 
 The server never accepts a token or a server URL as a tool argument. Both come from its own

@@ -4,13 +4,13 @@ build-backend = "uv_build"
 
 [project]
 name = "osdu-mcp-toolkit"
-version = "0.1.2"
+version = "0.1.0"
 description = "OSDU MCP Toolkit - an MCP server for OSDU platform integration. An independent project, not affiliated with or endorsed by The Open Group or the OSDU Forum."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{name = "OSDU MCP Toolkit Contributors"}]
+authors = [{name = "Dynamic Graphics Inc."}]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

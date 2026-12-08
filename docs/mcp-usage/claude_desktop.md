@@ -18,11 +18,7 @@ Open the .json file in the folder that opens, and add an entry to the mcpServers
   "mcpServers": {
     "osdu-mcp-toolkit": {
       "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit@main",
-        "osdu-mcp-toolkit"
-      ],
+      "args": ["osdu-mcp-toolkit"],
       "env": {
         "OSDU_GRANT_TYPE": "authorization_code",
         "OSDU_BASE_URL": "https://your-osdu.com",
