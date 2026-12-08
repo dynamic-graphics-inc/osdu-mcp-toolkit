@@ -1,1 +1,0 @@
-"""Schema service tool tests."""
