@@ -19,7 +19,10 @@ _SETUP_MESSAGE = (
     "    OSDU_AUTH_CLIENT_ID=<azure_client_id>\n"
     "    OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/<tenant_id>\n"
     "    OSDU_AUTH_SCOPE=<osdu_app_id>/.default\n\n"
-    "  See: https://github.com/dan-costello/osdu-wireline#authentication"
+    "  For an app registration that requires a client secret, also set:\n\n"
+    "    OSDU_AUTH_CLIENT_SECRET=<client_secret_value>\n"
+    "    OSDU_AUTH_REDIRECT_URL=http://localhost:<port>\n\n"
+    "  See: https://github.com/dynamic-graphics-inc/osdu-wireline#authentication"
 )
 
 
