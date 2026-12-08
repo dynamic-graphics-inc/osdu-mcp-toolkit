@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* **Updated all dependencies to clear known vulnerabilities** reported against aiohttp,
+  starlette, urllib3, requests and python-multipart. aiohttp moves from a `3.13.0` pin to
+  `>=3.14.5,<4`; mcp stays below 2.0.
 * **Renamed the project to OSDU MCP Toolkit** (distribution `osdu-mcp-toolkit`, import
   package `osdu_mcp_toolkit`, MCP server key `osdu-mcp-toolkit`), because "Wireline"
   suggested well logs rather than the whole OSDU platform. Update the server key and the

@@ -9,9 +9,12 @@ inside tool modules.
 import logging
 import os
 from contextlib import contextmanager
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from aiohttp import ClientResponse
+from aioresponses import core as aioresponses_core
 
 from osdu_mcp_toolkit.shared.auth import registry, reset_auth_provider
 
@@ -48,6 +51,27 @@ def static_token():
     """Use a static-token provider for the duration of the block."""
     install_provider(StaticTokenProvider())
     yield
+
+
+class _MockedClientResponse(ClientResponse):
+    """ClientResponse that aioresponses can build without a live connection.
+
+    aiohttp 3.14 made `stream_writer` a required argument and reads its
+    `output_size` in `__init__`; aioresponses 0.7.9 still builds responses
+    without one. Hand it a stub, then clear it so aiohttp treats the request
+    upload as already finished, as it would for a real completed response.
+    """
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("stream_writer", SimpleNamespace(output_size=0))
+        super().__init__(*args, **kwargs)
+        self._stream_writer = None
+
+
+@pytest.fixture(autouse=True)
+def aiohttp_compatible_aioresponses(monkeypatch):
+    """Have aioresponses build its mocked responses as _MockedClientResponse."""
+    monkeypatch.setattr(aioresponses_core, "ClientResponse", _MockedClientResponse)
 
 
 @pytest.fixture(autouse=True)
