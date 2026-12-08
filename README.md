@@ -56,9 +56,9 @@ authentication status and, when it fails, the reason.
 
 ### Connecting to MCP Clients
 This server currently uses stdio for communication with MCP clients. Below are examples of how to configure the server for different MCP clients:
- - [Claude Code](./docs/mcp-usage/claude_code.md)
- - [Claude Desktop](./docs/mcp-usage/claude_desktop.md)
- - [VS Code](./docs/mcp-usage/vs_code.md)
+ - [Claude Code](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/blob/main/docs/mcp-usage/claude_code.md)
+ - [Claude Desktop](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/blob/main/docs/mcp-usage/claude_desktop.md)
+ - [VS Code](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/blob/main/docs/mcp-usage/vs_code.md)
 
 The examples run the package from [PyPI](https://pypi.org/project/osdu-mcp-toolkit/) with
 `uvx osdu-mcp-toolkit`. uvx reuses the version it cached first; to move to the newest release,
@@ -109,8 +109,8 @@ OSDU_AUTH_CLIENT_SECRET=<client_secret_value>
 OSDU_AUTH_REDIRECT_URL=http://localhost:<port>
 ```
 
-See the [Azure guide](./docs/authentication/azure.md) for the app registration setup for either
-option, and [Domain Configuration](./docs/authentication/domain.md) for ACL data domains.
+See the [Azure guide](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/blob/main/docs/authentication/azure.md) for the app registration setup for either
+option, and [Domain Configuration](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/blob/main/docs/authentication/domain.md) for ACL data domains.
 
 ## Usage
 
