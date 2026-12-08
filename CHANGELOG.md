@@ -7,15 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+* **Client-secret sign-in for app registrations that require one.** Set
+  `OSDU_AUTH_CLIENT_SECRET` (the secret's value) and, optionally, `OSDU_AUTH_REDIRECT_URL`
+  (an `http://localhost` or `http://127.0.0.1` redirect URI registered on the app) to sign in
+  as a confidential client. The browser sign-in and encrypted token cache are unchanged; the
+  secret is sent only when the authorization code is redeemed and when tokens are refreshed.
+  Without a secret the server stays a public client.
+
 ### Changed
+
+* **Renamed the project to OSDU MCP Toolkit** (distribution `osdu-mcp-toolkit`, import
+  package `osdu_mcp_toolkit`, MCP server key `osdu-mcp-toolkit`), because "Wireline"
+  suggested well logs rather than the whole OSDU platform. Update the server key and the
+  `uvx --from` URL in your MCP client configuration. The token cache moved from
+  `~/.osdu-wireline/` to `~/.osdu-mcp-toolkit/`, so the first tool call after upgrading opens
+  the browser once; the old folder can be deleted.
 
 * **Authentication is now Azure authorization code only.** Set `OSDU_GRANT_TYPE` to
   `authorization_code`, along with `OSDU_AUTH_CLIENT_ID`, `OSDU_AUTH_DISCOVERY_URL` (the
   authority URL, `https://login.microsoftonline.com/<tenant-id>`, which also covers
   sovereign clouds), and `OSDU_AUTH_SCOPE` (the OSDU resource, e.g.
   `<osdu-app-id>/.default`). The first time a tool needs a token, the server opens the
-  system browser to sign in as a public client (no secret). MSAL keeps and rotates the
-  tokens in an OS-encrypted cache at `~/.osdu-wireline/msal_token_cache.bin` (DPAPI,
+  system browser to sign in, as a public client unless a client secret is configured. MSAL
+  keeps and rotates the tokens in an OS-encrypted cache at `~/.osdu-mcp-toolkit/msal_token_cache.bin` (DPAPI,
   Keychain, or libsecret), so later calls and restarts are silent. No token passes through
   configuration.
 * **Renamed the connection variables** to `OSDU_BASE_URL` and `OSDU_PARTITION_ID`, matching

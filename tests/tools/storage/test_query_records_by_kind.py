@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.storage.query_records_by_kind import (
+from osdu_mcp_toolkit.tools.storage.query_records_by_kind import (
     storage_query_records_by_kind,
 )
 from tests.conftest import static_token

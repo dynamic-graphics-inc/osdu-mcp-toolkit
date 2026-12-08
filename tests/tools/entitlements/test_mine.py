@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.entitlements import entitlements_mine
+from osdu_mcp_toolkit.tools.entitlements import entitlements_mine
 from tests.conftest import static_token
 
 

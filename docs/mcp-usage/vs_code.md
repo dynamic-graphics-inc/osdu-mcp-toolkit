@@ -15,13 +15,13 @@ To directly download and install this package from github without setting up a l
 ```json
 {
   "servers": {
-    "osdu-wireline": {
+    "osdu-mcp-toolkit": {
       "type": "stdio",
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/dan-costello/osdu-wireline@main",
-        "osdu-wireline"
+        "git+https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit@main",
+        "osdu-mcp-toolkit"
       ],
       "env": {
         "OSDU_GRANT_TYPE": "authorization_code",
@@ -42,10 +42,10 @@ If you are developing locally and want to test your changes, you can also use th
 ```json
 {
   "servers": {
-    "osdu-wireline": {
+    "osdu-mcp-toolkit": {
       "type": "stdio",
       "command": "uv",
-      "args": ["run", "osdu-wireline"],
+      "args": ["run", "osdu-mcp-toolkit"],
       "env": {
         "OSDU_GRANT_TYPE": "authorization_code",
         "OSDU_BASE_URL": "https://your-osdu.com",

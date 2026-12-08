@@ -46,7 +46,7 @@ _SIGN_IN_TIMEOUT_SECONDS = 300
 # so the token requests of one tool call cannot each open a window.
 _SIGN_IN_RETRY_SECONDS = 60
 
-_CACHE_PATH = Path.home() / ".osdu-wireline" / "msal_token_cache.bin"
+_CACHE_PATH = Path.home() / ".osdu-mcp-toolkit" / "msal_token_cache.bin"
 
 # MSAL adds these to every request itself, and rejects them if passed.
 _RESERVED_SCOPES = {"offline_access", "openid", "profile"}

@@ -5,12 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
-from osdu_wireline.shared.env import (
+from osdu_mcp_toolkit.shared.env import (
     get_env,
     get_env_bool,
     require_env,
 )
-from osdu_wireline.shared.exceptions import OSMCPConfigError
+from osdu_mcp_toolkit.shared.exceptions import OSMCPConfigError
 
 
 def test_get_env_returns_value():

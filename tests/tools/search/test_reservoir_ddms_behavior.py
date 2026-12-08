@@ -11,9 +11,9 @@ import pytest
 from aioresponses import aioresponses
 from mcp.shared.exceptions import McpError
 
-from osdu_wireline.shared.clients import ReservoirDDMSClient
-from osdu_wireline.shared.exceptions import OSMCPAPIError, OSMCPValidationError
-from osdu_wireline.tools.search import (
+from osdu_mcp_toolkit.shared.clients import ReservoirDDMSClient
+from osdu_mcp_toolkit.shared.exceptions import OSMCPAPIError, OSMCPValidationError
+from osdu_mcp_toolkit.tools.search import (
     query_available_dataspaces,
     query_dataspace_files,
 )

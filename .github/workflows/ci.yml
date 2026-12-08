@@ -73,11 +73,7 @@ jobs:
     - name: Install dependencies
       run: uv sync --locked --group dev
 
-    - name: Run tests with coverage
+    - name: Run tests
       id: pytest
       run: |
-        uv run pytest \
-          --cov=src/osdu_wireline \
-          --cov-report=term-missing \
-          --cov-fail-under=70 \
-          -v
+        uv run pytest

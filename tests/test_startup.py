@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 import pytest
 
-from osdu_wireline.main import main
-from osdu_wireline.server import verify_startup
-from osdu_wireline.shared.exceptions import OSMCPConfigError
+from osdu_mcp_toolkit.main import main
+from osdu_mcp_toolkit.server import verify_startup
+from osdu_mcp_toolkit.shared.exceptions import OSMCPConfigError
 
 SERVER_ENV = {
     "OSDU_BASE_URL": "https://test.osdu.com",
@@ -47,7 +47,7 @@ def test_startup_does_not_touch_credentials():
     problem that heals itself.
     """
     with patch.dict(os.environ, SERVER_ENV, clear=True):
-        with patch("osdu_wireline.shared.auth.registry._build_provider") as build:
+        with patch("osdu_mcp_toolkit.shared.auth.registry._build_provider") as build:
             verify_startup()
 
     build.assert_not_called()
@@ -56,7 +56,7 @@ def test_startup_does_not_touch_credentials():
 def test_main_runs_the_server_when_configuration_is_valid(restore_package_logger):
     """A valid environment hands off to the MCP server."""
     with patch.dict(os.environ, SERVER_ENV, clear=True):
-        with patch("osdu_wireline.main.mcp") as mcp:
+        with patch("osdu_mcp_toolkit.main.mcp") as mcp:
             main()
 
     mcp.run.assert_called_once()
@@ -65,7 +65,7 @@ def test_main_runs_the_server_when_configuration_is_valid(restore_package_logger
 def test_main_exits_without_starting_the_server(capsys, restore_package_logger):
     """A misconfigured environment exits non-zero and never serves."""
     with patch.dict(os.environ, {}, clear=True):
-        with patch("osdu_wireline.main.mcp") as mcp:
+        with patch("osdu_mcp_toolkit.main.mcp") as mcp:
             with pytest.raises(SystemExit) as exc_info:
                 main()
 
@@ -76,7 +76,7 @@ def test_main_exits_without_starting_the_server(capsys, restore_package_logger):
 def test_main_writes_diagnostics_to_stderr_only(capsys, restore_package_logger):
     """Nothing may reach stdout: it carries the MCP protocol on stdio."""
     with patch.dict(os.environ, {}, clear=True):
-        with patch("osdu_wireline.main.mcp"):
+        with patch("osdu_mcp_toolkit.main.mcp"):
             with pytest.raises(SystemExit):
                 main()
 

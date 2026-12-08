@@ -1,1 +1,1 @@
-"""Test suite for OSDU Wireline."""
+"""Test suite for OSDU MCP Toolkit."""

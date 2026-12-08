@@ -8,8 +8,8 @@ import pytest
 from aioresponses import aioresponses
 from mcp.shared.exceptions import McpError
 
-from osdu_wireline.shared.clients import BoundingBox, SearchClient
-from osdu_wireline.tools.search import (
+from osdu_mcp_toolkit.shared.clients import BoundingBox, SearchClient
+from osdu_mcp_toolkit.tools.search import (
     query_seismic_datasets,
     query_seismic_trace_data,
     query_well_logs,
@@ -17,17 +17,17 @@ from osdu_wireline.tools.search import (
     query_well_trajectories,
     query_wells,
 )
-from osdu_wireline.tools.search._reference import (
+from osdu_mcp_toolkit.tools.search._reference import (
     BASIN,
     COUNTRY,
     FIELD,
     clear_reference_cache,
 )
-from osdu_wireline.tools.search.query_seismic import (
+from osdu_mcp_toolkit.tools.search.query_seismic import (
     SeismicDatasetFields,
     SeismicTraceDataFields,
 )
-from osdu_wireline.tools.search.query_wells import (
+from osdu_mcp_toolkit.tools.search.query_wells import (
     MarkerSetFields,
     WellboreChildFields,
     WellboreRefFields,

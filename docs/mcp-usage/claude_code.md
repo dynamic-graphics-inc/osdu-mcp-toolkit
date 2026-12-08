@@ -11,12 +11,12 @@
 To add this MCP server using the Claude Code CLI:
 
 ```bash
-claude mcp add osdu-wireline \
+claude mcp add osdu-mcp-toolkit \
   -e "OSDU_GRANT_TYPE=authorization_code" \
   -e "OSDU_BASE_URL=https://your-osdu.com" \
   -e "OSDU_PARTITION_ID=your-partition" \
   -e "OSDU_AUTH_CLIENT_ID=your-client-id" \
   -e "OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/your-tenant-id" \
   -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default" \
-  -- uvx --from "git+https://github.com/dan-costello/osdu-wireline@main" osdu-wireline
+  -- uvx --from "git+https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit@main" osdu-mcp-toolkit
 ```

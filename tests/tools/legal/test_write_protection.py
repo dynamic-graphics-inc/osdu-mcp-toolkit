@@ -7,7 +7,7 @@ import pytest
 from aioresponses import aioresponses
 from mcp.shared.exceptions import McpError
 
-from osdu_wireline.tools.legal import (
+from osdu_mcp_toolkit.tools.legal import (
     legaltag_create,
     legaltag_delete,
     legaltag_update,

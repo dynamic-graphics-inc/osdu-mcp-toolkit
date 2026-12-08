@@ -4,7 +4,7 @@ Status: draft · Date: 2026-12-04
 
 ## 1. Summary
 
-Rebuild the OSDU search MCP server (today the Python `osdu-wireline` package) as a new
+Rebuild the OSDU search MCP server (today the Python `osdu-mcp-toolkit` package) as a new
 Rust project. The new server is read-only and covers Search, plus Schema and Reservoir
 DDMS discovery. It helps an AI agent find OSDU data and hand on the identifiers that
 import tools need: record IDs, `sd://` paths and ETP URIs. It follows the structure of
@@ -45,7 +45,7 @@ Apache-2.0 and ships as a single binary per platform.
 
 ### 3.1 Current state
 
-`osdu-wireline` (Python, about 8k lines) began as a fork of an open-source OSDU MCP server.
+`osdu-mcp-toolkit` (Python, about 8k lines) began as a fork of an open-source OSDU MCP server.
 It now registers `health_check` and eight search tools. The partition, legal, storage
 and schema tool modules are still in the tree but are no longer registered. The work
 that matters is in `tools/search/`:

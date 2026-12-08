@@ -1,5 +1,5 @@
 """
-OSDU Wireline Prompts.
+OSDU MCP Toolkit Prompts.
 
 This package contains MCP prompts that provide guided interaction capabilities
 for discovering and understanding server capabilities.

@@ -2,8 +2,8 @@
 
 import json
 
-from osdu_wireline import resources as resources_module
-from osdu_wireline.resources import (
+from osdu_mcp_toolkit import resources as resources_module
+from osdu_mcp_toolkit.resources import (
     ResourceDir,
     _describe,
     get_workflow_resources,
