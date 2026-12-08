@@ -22,7 +22,7 @@ _SETUP_MESSAGE = (
     "  For an app registration that requires a client secret, also set:\n\n"
     "    OSDU_AUTH_CLIENT_SECRET=<client_secret_value>\n"
     "    OSDU_AUTH_REDIRECT_URL=http://localhost:<port>\n\n"
-    "  See: https://github.com/dan-costello/osdu-wireline#authentication"
+    "  See: https://github.com/dynamic-graphics-inc/osdu-wireline#authentication"
 )
 
 
