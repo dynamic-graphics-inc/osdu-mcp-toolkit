@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from osdu_wireline.shared.logging_config import (
+from osdu_mcp_toolkit.shared.logging_config import (
     ExtraFormatter,
     configure_logging,
     get_log_level,
@@ -27,7 +27,7 @@ def emit():
     handler = logging.StreamHandler(stream)
     handler.setFormatter(ExtraFormatter())
 
-    logger = logging.getLogger("osdu_wireline_formatter_test")
+    logger = logging.getLogger("osdu_mcp_toolkit_formatter_test")
     logger.handlers[:] = [handler]
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
@@ -72,7 +72,7 @@ def test_record_without_extras_is_a_single_line(emit):
     output = emit("Retrieved legal tag properties successfully")
 
     assert output.count("\n") == 1
-    assert output.startswith("INFO     osdu_wireline_formatter_test: ")
+    assert output.startswith("INFO     osdu_mcp_toolkit_formatter_test: ")
 
 
 def test_standard_record_attributes_never_leak(emit):
@@ -151,16 +151,16 @@ def test_unrenderable_value_does_not_break_the_line(emit):
 
 
 def test_configure_logging_targets_the_package_root(restore_package_logger):
-    """Configuring `osdu_wireline` covers every module's __name__ logger."""
+    """Configuring `osdu_mcp_toolkit` covers every module's __name__ logger."""
     with patch.dict(os.environ, {}, clear=True):
         configure_logging()
 
-    logger = logging.getLogger("osdu_wireline")
+    logger = logging.getLogger("osdu_mcp_toolkit")
     assert len(logger.handlers) == 1
     assert isinstance(logger.handlers[0].formatter, ExtraFormatter)
 
     # A module logger inherits the handler without configuring anything itself
-    child = logging.getLogger("osdu_wireline.tools.partition.get")
+    child = logging.getLogger("osdu_mcp_toolkit.tools.partition.get")
     assert child.handlers == []
     assert child.getEffectiveLevel() == logging.INFO
 
@@ -170,7 +170,7 @@ def test_configure_logging_writes_to_stderr(restore_package_logger):
     with patch.dict(os.environ, {}, clear=True):
         configure_logging()
 
-    handler = logging.getLogger("osdu_wireline").handlers[0]
+    handler = logging.getLogger("osdu_mcp_toolkit").handlers[0]
     assert isinstance(handler, logging.StreamHandler)
     assert handler.stream is sys.stderr
 
@@ -180,7 +180,7 @@ def test_configure_logging_does_not_propagate(restore_package_logger):
     with patch.dict(os.environ, {}, clear=True):
         configure_logging()
 
-    assert logging.getLogger("osdu_wireline").propagate is False
+    assert logging.getLogger("osdu_mcp_toolkit").propagate is False
 
 
 def test_configure_logging_is_idempotent(restore_package_logger):
@@ -189,7 +189,7 @@ def test_configure_logging_is_idempotent(restore_package_logger):
         configure_logging()
         configure_logging()
 
-    assert len(logging.getLogger("osdu_wireline").handlers) == 1
+    assert len(logging.getLogger("osdu_mcp_toolkit").handlers) == 1
 
 
 def test_configure_logging_applies_the_configured_level(restore_package_logger):
@@ -197,7 +197,7 @@ def test_configure_logging_applies_the_configured_level(restore_package_logger):
     with patch.dict(os.environ, {"OSDU_MCP_LOG_LEVEL": "ERROR"}, clear=True):
         configure_logging()
 
-    assert logging.getLogger("osdu_wireline").level == logging.ERROR
+    assert logging.getLogger("osdu_mcp_toolkit").level == logging.ERROR
 
 
 @pytest.mark.parametrize(
@@ -226,4 +226,4 @@ def test_get_log_level_defaults_to_info():
 def test_get_log_level_is_always_accepted_by_setlevel():
     """The returned name comes from logging's registry, so setLevel never raises."""
     with patch.dict(os.environ, {"OSDU_MCP_LOG_LEVEL": "nonsense"}, clear=True):
-        logging.getLogger("osdu_wireline_level_test").setLevel(get_log_level())
+        logging.getLogger("osdu_mcp_toolkit_level_test").setLevel(get_log_level())

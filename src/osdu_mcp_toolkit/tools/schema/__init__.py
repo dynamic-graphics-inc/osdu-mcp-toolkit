@@ -1,4 +1,4 @@
-"""Schema service tools for OSDU Wireline."""
+"""Schema service tools for OSDU MCP Toolkit."""
 
 from .create import schema_create
 from .get import schema_get

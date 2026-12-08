@@ -1,6 +1,6 @@
-# OSDU Wireline
+# OSDU MCP Toolkit
 
-[![CI](https://github.com/dan-costello/osdu-wireline/actions/workflows/ci.yml/badge.svg)](https://github.com/dan-costello/osdu-wireline/actions/workflows/ci.yml)
+[![CI](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/dynamic-graphics-inc/osdu-mcp-toolkit/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12%20|%203.13%20|%203.14-blue)](https://www.python.org/downloads/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Checked with ty](https://img.shields.io/badge/type%20checked-ty-261230.svg)](https://github.com/astral-sh/ty)
@@ -17,7 +17,8 @@ A Model Context Protocol (MCP) server that provides AI assistants with access to
 2. [Configuration](#configuration)
    - [Connecting to MCP Clients](#connecting-to-mcp-clients)
 3. [Authentication](#authentication)
-   - [Azure Authorization Code](#azure-authorization-code)
+   - [Authorization code](#authorization-code)
+   - [Client secret](#client-secret)
 4. [Usage](#usage)
     - [Prompts](#prompts)
     - [Resources](#resources)
@@ -56,9 +57,18 @@ The server never accepts a token or a server URL as a tool argument. Both come f
 environment, so neither passes through the assistant's context, where prompt injection could read
 a token or point it at another host.
 
-### Azure Authorization Code
+The server supports two ways to authenticate against Azure. Pick the one that matches your OSDU
+app registration:
 
-The only supported authentication is the Azure OAuth authorization code grant. Configure:
+| Option | Use when | Extra settings |
+|--------|----------|----------------|
+| [Authorization code](#authorization-code) | The app registration allows public client flows (*Mobile and desktop applications* platform) | None |
+| [Client secret](#client-secret) | The app registration requires a secret (*Web* platform), or Entra rejects sign-in with `AADSTS7000218` | `OSDU_AUTH_CLIENT_SECRET`, optionally `OSDU_AUTH_REDIRECT_URL` |
+
+Both options sign you in as yourself in the browser. The first time a tool needs a token, the
+server opens your browser; MSAL then keeps the tokens in a cache encrypted by the OS, so later
+calls and restarts sign in silently. No token is ever put in configuration. Every setup starts
+with these settings:
 
 ```
 OSDU_GRANT_TYPE=authorization_code
@@ -69,13 +79,24 @@ OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/<tenant_id>
 OSDU_AUTH_SCOPE=<osdu_app_id>/.default
 ```
 
-The first time a tool needs a token, the server opens your browser to sign in. MSAL keeps the
-tokens in a cache encrypted by the OS, so later calls and restarts sign in silently. No token is
-ever put in configuration. See the [Azure guide](./docs/authentication/azure.md) for the app
-registration setup.
+### Authorization code
 
- - [Azure](./docs/authentication/azure.md)
- - [Domain Configuration](./docs/authentication/domain.md)
+Use the settings above as they are. The app registration needs the *Mobile and desktop
+applications* platform with redirect URI `http://localhost`, and **Allow public client flows**
+set to **Yes**. The server listens on a free port for each sign-in.
+
+### Client secret
+
+Add the client secret to the settings above. Setting it is what switches the server to this
+option:
+
+```
+OSDU_AUTH_CLIENT_SECRET=<client_secret_value>
+OSDU_AUTH_REDIRECT_URL=http://localhost:<port>
+```
+
+See the [Azure guide](./docs/authentication/azure.md) for the app registration setup for either
+option, and [Domain Configuration](./docs/authentication/domain.md) for ACL data domains.
 
 ## Usage
 
@@ -157,9 +178,11 @@ without them.
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `OSDU_GRANT_TYPE` | Yes | — | Must be `authorization_code` |
-| `OSDU_AUTH_CLIENT_ID` | Yes | — | Public client app registration ID |
+| `OSDU_AUTH_CLIENT_ID` | Yes | — | App registration (client) ID |
 | `OSDU_AUTH_DISCOVERY_URL` | Yes | — | Authority URL, e.g. `https://login.microsoftonline.com/<tenant-id>` |
 | `OSDU_AUTH_SCOPE` | Yes | — | OSDU resource scope, e.g. `<osdu-app-id>/.default` |
+| `OSDU_AUTH_CLIENT_SECRET` | No | — | Client secret value, for app registrations that require one. Selects the [client secret](#client-secret) option |
+| `OSDU_AUTH_REDIRECT_URL` | No | `http://localhost:<free port>` | Registered `http://localhost` or `http://127.0.0.1` redirect URI. Used only with the client secret option |
 
 Settings that configure *this server* rather than the connection (the write and delete gates,
 the log level) keep the `OSDU_MCP_` prefix.
@@ -184,10 +207,10 @@ indented `key=value` continuation line beneath the message, so a line can be rea
 grepped by field:
 
 ```text
-INFO     osdu_wireline.tools.partition.get: Partition get requested
+INFO     osdu_mcp_toolkit.tools.partition.get: Partition get requested
     tool=partition_get action=partition_get_request partition_id=opendes include_sensitive=False
 
-WARNING  osdu_wireline.shared.clients.storage_client: Deleting record
+WARNING  osdu_mcp_toolkit.shared.clients.storage_client: Deleting record
     record_id=opendes:doc:123 operation=delete_record destructive=True
 ```
 

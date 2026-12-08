@@ -1,4 +1,4 @@
-"""Logging configuration for OSDU Wireline.
+"""Logging configuration for OSDU MCP Toolkit.
 
 Log calls throughout this package carry structured fields via the standard
 ``extra=`` keyword. The formatter here renders those fields, which the standard
@@ -47,7 +47,7 @@ class ExtraFormatter(logging.Formatter):
     Output is one header line, then an indented ``key=value`` line when the
     record carries extra fields, then any traceback:
 
-        WARNING  osdu_wireline.tools.legal.delete: Legal tag deleted
+        WARNING  osdu_mcp_toolkit.tools.legal.delete: Legal tag deleted
             operation=delete_legaltag tag_name=opendes-public destructive=True
     """
 
@@ -106,7 +106,7 @@ def configure_logging() -> None:
 
     Safe to call more than once; the previous handler is replaced.
     """
-    logger = logging.getLogger("osdu_wireline")
+    logger = logging.getLogger("osdu_mcp_toolkit")
     logger.setLevel(get_log_level())
 
     for existing in logger.handlers[:]:

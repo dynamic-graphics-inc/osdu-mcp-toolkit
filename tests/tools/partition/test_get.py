@@ -3,7 +3,7 @@
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.partition.get import partition_get
+from osdu_mcp_toolkit.tools.partition.get import partition_get
 
 PARTITION_URL = "https://test.osdu.com/api/partition/v1/partitions/osdu"
 

@@ -94,7 +94,7 @@ Look at group formats to determine your data domain (e.g., `data.default.viewers
 
 **📋 Resource**: Read `acl-format-examples.json` for comprehensive domain detection guidance
 ```
-ReadMcpResourceTool(server="osdu-wireline", uri="file://acl-format-examples.json")
+ReadMcpResourceTool(server="osdu-mcp-toolkit", uri="file://acl-format-examples.json")
 ```
 
 ---
@@ -163,7 +163,7 @@ ReadMcpResourceTool(server="osdu-wireline", uri="file://acl-format-examples.json
 
    **📋 Template Resource**: Read `legal-tag-template.json` for working structure
    ```
-   ReadMcpResourceTool(server="osdu-wireline", uri="file://legal-tag-template.json")
+   ReadMcpResourceTool(server="osdu-mcp-toolkit", uri="file://legal-tag-template.json")
    ```
 
    **MCP Tool**: `legaltag_create`
@@ -173,7 +173,7 @@ ReadMcpResourceTool(server="osdu-wireline", uri="file://acl-format-examples.json
      description="Test legal tag for record lifecycle workflow",
      country_of_origin=["US"],
      contract_id="TEST-CONTRACT-001",
-     originator="OSDU-Wireline",
+     originator="OSDU-MCP-Toolkit",
      security_classification="Public",
      personal_data="No Personal Data",
      export_classification="EAR99",
@@ -288,10 +288,10 @@ Option B: I want to explore and choose a different schema type
 **📋 Template Resources**: Read these templates first to avoid format errors:
 ```
 # Get ACL format for your environment
-ReadMcpResourceTool(server="osdu-wireline", uri="file://acl-format-examples.json")
+ReadMcpResourceTool(server="osdu-mcp-toolkit", uri="file://acl-format-examples.json")
 
 # Get complete record template
-ReadMcpResourceTool(server="osdu-wireline", uri="file://processing-parameter-record.json")
+ReadMcpResourceTool(server="osdu-mcp-toolkit", uri="file://processing-parameter-record.json")
 ```
 
 **MCP Tool**: `storage_create_update_records`
@@ -314,7 +314,7 @@ storage_create_update_records(
       "Name": "QA Test Case - Record Lifecycle",
       "ID": "qatest-lifecycle-20241219",
       "Code": "QA-LIFECYCLE",
-      "Source": "osdu-wireline-workflow-test"
+      "Source": "osdu-mcp-toolkit-workflow-test"
     }
   }]
 )

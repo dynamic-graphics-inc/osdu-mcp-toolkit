@@ -17,7 +17,7 @@ The server does not configure the domain for you — it is not a setting. It is 
 
 **Important**: The data domain is the internal OSDU data system domain used in ACL group emails, not the FQDN from your server URL.
 
-For more guidance, use the MCP resource: `ReadMcpResourceTool(server="osdu-wireline", uri="file://acl-format-examples.json")`.
+For more guidance, use the MCP resource: `ReadMcpResourceTool(server="osdu-mcp-toolkit", uri="file://acl-format-examples.json")`.
 
 ---
 

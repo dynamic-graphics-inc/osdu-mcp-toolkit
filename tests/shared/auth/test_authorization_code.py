@@ -12,9 +12,9 @@ import msal
 import pytest
 import requests
 
-from osdu_wireline.shared.auth import authorization_code
-from osdu_wireline.shared.auth.authorization_code import AuthorizationCodeProvider
-from osdu_wireline.shared.exceptions import OSMCPAuthError
+from osdu_mcp_toolkit.shared.auth import authorization_code
+from osdu_mcp_toolkit.shared.auth.authorization_code import AuthorizationCodeProvider
+from osdu_mcp_toolkit.shared.exceptions import OSMCPAuthError
 
 ACCOUNT = {"home_account_id": "user-1", "username": "user@example.com"}
 

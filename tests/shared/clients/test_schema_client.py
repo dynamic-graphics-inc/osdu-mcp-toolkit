@@ -2,8 +2,8 @@
 
 import pytest
 
-from osdu_wireline.shared.clients.schema_client import SchemaId
-from osdu_wireline.shared.exceptions import OSMCPValidationError
+from osdu_mcp_toolkit.shared.clients.schema_client import SchemaId
+from osdu_mcp_toolkit.shared.exceptions import OSMCPValidationError
 
 
 def test_str_formats_id():

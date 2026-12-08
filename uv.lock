@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -633,7 +633,7 @@ wheels = [
 ]
 
 [[package]]
-name = "osdu-wireline"
+name = "osdu-mcp-toolkit"
 version = "0.1.1"
 source = { editable = "." }
 dependencies = [

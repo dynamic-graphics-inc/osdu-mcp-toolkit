@@ -1,6 +1,6 @@
 # Quick Start Workflows
 
-Common OSDU Wireline workflows and operational tips. Tool signatures come from `tools/list`;
+Common OSDU MCP Toolkit workflows and operational tips. Tool signatures come from `tools/list`;
 this document covers the order to call them in and why.
 
 ## 1. Verify OSDU Connectivity

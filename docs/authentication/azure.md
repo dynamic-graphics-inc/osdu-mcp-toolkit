@@ -17,7 +17,7 @@ The server supports one authentication method: the OAuth authorization code gran
 
 **Example:**
 ```bash
-claude mcp add osdu-wireline uvx --from /path/to/osdu_wireline.whl osdu-wireline \
+claude mcp add osdu-mcp-toolkit uvx --from /path/to/osdu_mcp_toolkit.whl osdu-mcp-toolkit \
   -e "OSDU_GRANT_TYPE=authorization_code" \
   -e "OSDU_BASE_URL=https://your-osdu.com" \
   -e "OSDU_PARTITION_ID=your-partition" \
@@ -28,11 +28,43 @@ claude mcp add osdu-wireline uvx --from /path/to/osdu_wireline.whl osdu-wireline
 
 **How it works:**
 - The first time a tool needs a token, the server opens your default browser to sign in. Finish within 5 minutes. If your MCP client times out that first call while you sign in, retry it.
-- MSAL saves the tokens to `~/.osdu-wireline/msal_token_cache.bin`, encrypted by the OS: DPAPI on Windows, Keychain on macOS, libsecret on Linux. Every server instance shares this cache, and MSAL refreshes tokens silently, so later calls and restarts need no browser.
+- MSAL saves the tokens to `~/.osdu-mcp-toolkit/msal_token_cache.bin`, encrypted by the OS: DPAPI on Windows, Keychain on macOS, libsecret on Linux. Every server instance shares this cache, and MSAL refreshes tokens silently, so later calls and restarts need no browser.
 - The browser opens again only when your Entra session ends, for example after a password reset, a revoked session, or a Conditional Access policy asking you to sign in again.
 - To switch users, delete the cache file. The next tool call opens the browser.
 
 **Requirements:** The machine running the MCP client needs a browser and an OS keyring. If no encrypted storage is available (for example, Linux without libsecret), the server refuses rather than writing tokens unencrypted.
+
+## Client Secret (Confidential Client)
+
+Use this when the app registration can't be a public client, for example when its redirect URI is on the **Web** platform, or when you can't turn on **Allow public client flows**. Entra then refuses a public sign-in with `AADSTS7000218` ("client_assertion or client_secret required"). The sign-in is the same browser flow with the same encrypted cache. The difference is that the server sends a client secret to Entra when it redeems the authorization code and when it refreshes tokens.
+
+- **App registration**:
+  - Under **Certificates & secrets**, choose **New client secret**, then copy its **Value**. Entra shows it only once. The **Secret ID** is not the secret.
+  - Under **Authentication**, add the **Web** platform with a loopback redirect URI, e.g. `http://localhost:8400`. It must be `http://localhost` or `http://127.0.0.1`, because the server receives the sign-in on this machine.
+- **Environment Variables**, in addition to those above:
+  - `OSDU_AUTH_CLIENT_SECRET`: The secret's Value. Setting it is what switches the server to a confidential client.
+  - `OSDU_AUTH_REDIRECT_URL`: The redirect URI you registered, e.g. `http://localhost:8400`. The server listens on its port during sign-in. If you leave it out, the server picks a free port and uses `http://localhost:<port>`.
+
+**Example:**
+```bash
+claude mcp add osdu-mcp-toolkit uvx --from /path/to/osdu_mcp_toolkit.whl osdu-mcp-toolkit \
+  -e "OSDU_GRANT_TYPE=authorization_code" \
+  -e "OSDU_BASE_URL=https://your-osdu.com" \
+  -e "OSDU_PARTITION_ID=your-partition" \
+  -e "OSDU_AUTH_CLIENT_ID=your-osdu-app-id" \
+  -e "OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/your-tenant-id" \
+  -e "OSDU_AUTH_SCOPE=your-osdu-app-id/.default" \
+  -e "OSDU_AUTH_CLIENT_SECRET=your-client-secret-value" \
+  -e "OSDU_AUTH_REDIRECT_URL=http://localhost:8400"
+```
+
+**Keep the secret safe:** your MCP client stores it in plain text in its configuration file (for Claude Code, `~/.claude.json`, or `.mcp.json` for project scope). Don't commit that file, and replace the secret before it expires.
+
+**Common Issues:**
+- **"This app registration requires a client secret"** (`AADSTS7000218`): set `OSDU_AUTH_CLIENT_SECRET`, or enable **Allow public client flows** and use the public-client setup above.
+- **"Azure rejected the client secret"** (`AADSTS7000215`, `AADSTS7000222`): the value is wrong or expired. Use the secret's Value, not its ID, or create a new secret.
+- **"The redirect URI does not match"** (`AADSTS50011`): set `OSDU_AUTH_REDIRECT_URL` to exactly a redirect URI registered on the app's Web platform.
+- **"Could not listen on port"**: another process holds the port. Free it, or register and configure a different one.
 
 ## Authorization Setup
 

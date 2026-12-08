@@ -7,8 +7,8 @@ import aiohttp
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.shared.clients import OsduClient
-from osdu_wireline.shared.exceptions import OSMCPAPIError, OSMCPConnectionError
+from osdu_mcp_toolkit.shared.clients import OsduClient
+from osdu_mcp_toolkit.shared.exceptions import OSMCPAPIError, OSMCPConnectionError
 
 CLIENT_ENV = {
     "OSDU_BASE_URL": "https://test-osdu.com",
@@ -153,7 +153,9 @@ async def test_osdu_client_fails_after_max_retries(mock_auth):
 @pytest.mark.asyncio
 async def test_osdu_client_reuses_session(mock_auth):
     """Test that the client reuses the same session for multiple requests."""
-    with patch("osdu_wireline.shared.clients.base.ClientSession") as mock_session_class:
+    with patch(
+        "osdu_mcp_toolkit.shared.clients.base.ClientSession"
+    ) as mock_session_class:
         mock_session = AsyncMock()
         mock_session.closed = False
         mock_session_class.return_value = mock_session
@@ -176,7 +178,9 @@ async def test_osdu_client_reuses_session(mock_auth):
 async def test_osdu_client_correctly_formats_headers(mock_auth):
     """Test that client sets correct headers on requests."""
     # Mock at the session level to capture headers
-    with patch("osdu_wireline.shared.clients.base.ClientSession") as mock_session_class:
+    with patch(
+        "osdu_mcp_toolkit.shared.clients.base.ClientSession"
+    ) as mock_session_class:
         mock_response = AsyncMock()
         mock_response.status = 200
         mock_response.json.return_value = {"result": "success"}
@@ -230,7 +234,7 @@ async def test_osdu_client_sends_body_either_call_style(mock_auth, style, sent_j
 @pytest.mark.asyncio
 async def test_osdu_client_prefixes_service_base_path(mock_auth):
     """A subclass naming a service gets that base path prepended exactly once."""
-    from osdu_wireline.shared.service_urls import OSMCPService
+    from osdu_mcp_toolkit.shared.service_urls import OSMCPService
 
     class StubClient(OsduClient):
         service = OSMCPService.STORAGE
@@ -265,7 +269,7 @@ async def test_osdu_client_without_service_does_not_prefix(mock_auth):
 @pytest.mark.asyncio
 async def test_osdu_client_requires_server_url(mock_auth):
     """Missing required configuration names the environment variable."""
-    from osdu_wireline.shared.exceptions import OSMCPConfigError
+    from osdu_mcp_toolkit.shared.exceptions import OSMCPConfigError
 
     with patch.dict(os.environ, {}, clear=True):
         with pytest.raises(OSMCPConfigError) as exc_info:

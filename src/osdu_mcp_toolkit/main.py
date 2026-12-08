@@ -1,4 +1,4 @@
-"""Main entry point for OSDU Wireline."""
+"""Main entry point for OSDU MCP Toolkit."""
 
 import sys
 

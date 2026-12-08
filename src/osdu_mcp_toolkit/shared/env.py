@@ -1,4 +1,4 @@
-"""Environment variable access for OSDU Wireline configuration.
+"""Environment variable access for OSDU MCP Toolkit configuration.
 
 All configuration is supplied through environment variables, read at the point
 of use.

@@ -1,6 +1,6 @@
-# OSDU Wireline Test Plan
+# OSDU MCP Toolkit Test Plan
 
-This document outlines the test strategy, architecture, and comprehensive test coverage for the OSDU Wireline project.
+This document outlines the test strategy, architecture, and comprehensive test coverage for the OSDU MCP Toolkit project.
 
 ## Test Philosophy
 
@@ -17,7 +17,7 @@ We adopt a **behavior-driven testing approach** that focuses on testing what cod
 
 ```mermaid
 graph TD
-    A[OSDU Wireline Tests] --> B[Unit Tests]
+    A[OSDU MCP Toolkit Tests] --> B[Unit Tests]
     A --> C[Integration Tests]
     
     B --> D[Shared Infrastructure]
@@ -164,7 +164,7 @@ the accessors in `shared/env.py`:
 uv run pytest
 
 # Run with coverage
-uv run pytest --cov=osdu_wireline --cov-report=html
+uv run pytest --cov=osdu_mcp_toolkit --cov-report=html
 
 # Run specific test file
 uv run pytest tests/shared/auth/test_authorization_code.py

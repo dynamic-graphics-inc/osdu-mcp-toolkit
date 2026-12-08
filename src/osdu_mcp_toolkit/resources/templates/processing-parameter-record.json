@@ -26,7 +26,7 @@
       "ID": "mcp-lifecycle-test-YYYYMMDD-HHMMSS",
       "Code": "MCP-LIFECYCLE",
       "Description": "Test processing parameter created via MCP lifecycle workflow demonstration",
-      "Source": "osdu-wireline-workflow-demo"
+      "Source": "osdu-mcp-toolkit-workflow-demo"
     }
   },
   

@@ -7,9 +7,9 @@ from unittest.mock import patch
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.storage.get_record import storage_get_record
-from osdu_wireline.tools.storage.get_record_version import storage_get_record_version
-from osdu_wireline.tools.storage.list_record_versions import (
+from osdu_mcp_toolkit.tools.storage.get_record import storage_get_record
+from osdu_mcp_toolkit.tools.storage.get_record_version import storage_get_record_version
+from osdu_mcp_toolkit.tools.storage.list_record_versions import (
     storage_list_record_versions,
 )
 from tests.conftest import static_token

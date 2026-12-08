@@ -1,4 +1,4 @@
-"""Authentication for OSDU Wireline.
+"""Authentication for OSDU MCP Toolkit.
 
 The only supported grant is Azure authorization code: the user signs in
 through the system browser and MSAL keeps the tokens in an OS-encrypted cache.

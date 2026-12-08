@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.schema.list import schema_list
+from osdu_mcp_toolkit.tools.schema.list import schema_list
 from tests.conftest import static_token
 
 

@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.tools.legal import legaltag_list
+from osdu_mcp_toolkit.tools.legal import legaltag_list
 from tests.conftest import static_token
 
 

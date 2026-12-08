@@ -1,4 +1,4 @@
-"""OSDU Wireline - MCP server for OSDU platform integration."""
+"""OSDU MCP Toolkit - MCP server for OSDU platform integration."""
 
 from .prompts import guide_record_lifecycle, guide_search_patterns
 

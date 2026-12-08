@@ -6,10 +6,10 @@ from urllib.parse import urljoin
 import pytest
 from aioresponses import aioresponses
 
-from osdu_wireline.shared.auth import get_auth_provider
-from osdu_wireline.shared.exceptions import OSMCPAuthError
-from osdu_wireline.shared.service_urls import OSMCPService, get_service_info_endpoint
-from osdu_wireline.tools.health_check import health_check
+from osdu_mcp_toolkit.shared.auth import get_auth_provider
+from osdu_mcp_toolkit.shared.exceptions import OSMCPAuthError
+from osdu_mcp_toolkit.shared.service_urls import OSMCPService, get_service_info_endpoint
+from osdu_mcp_toolkit.tools.health_check import health_check
 
 SERVER_URL = "https://test.osdu.com"
 

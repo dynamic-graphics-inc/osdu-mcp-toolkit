@@ -6,12 +6,12 @@ Tests that prompts are properly registered with the MCP server.
 
 import pytest
 
-from osdu_wireline.server import mcp
+from osdu_mcp_toolkit.server import mcp
 
 
 def test_prompts_available_in_main_package():
     """Test that the guide prompts are available in main package exports."""
-    from osdu_wireline import guide_record_lifecycle, guide_search_patterns
+    from osdu_mcp_toolkit import guide_record_lifecycle, guide_search_patterns
 
     assert callable(guide_search_patterns)
     assert callable(guide_record_lifecycle)
@@ -28,7 +28,7 @@ async def test_prompts_registered_with_server():
 @pytest.mark.asyncio
 async def test_prompt_execution_via_main_import():
     """Test that a prompt can be executed via main package import."""
-    from osdu_wireline import guide_search_patterns
+    from osdu_mcp_toolkit import guide_search_patterns
 
     result = await guide_search_patterns()
 

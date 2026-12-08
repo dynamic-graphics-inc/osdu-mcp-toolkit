@@ -60,7 +60,7 @@ def verify_startup() -> None:
 
 
 SERVER_INSTRUCTIONS = """
-OSDU Wireline bridges AI assistants to OSDU platform services: partitions, entitlements,
+OSDU MCP Toolkit bridges AI assistants to OSDU platform services: partitions, entitlements,
 legal tags, schemas, search, storage, and Reservoir DDMS.
 
 Start with `health_check` to confirm connectivity and authentication before other operations.
@@ -74,7 +74,9 @@ Read the `reference://quick-start-workflows.md` resource for common workflows an
 tips."""
 
 
-mcp = FastMCP("OSDU Wireline", instructions=SERVER_INSTRUCTIONS, lifespan=app_lifespan)
+mcp = FastMCP(
+    "OSDU MCP Toolkit", instructions=SERVER_INSTRUCTIONS, lifespan=app_lifespan
+)
 
 # Register MCP resources
 for resource in get_workflow_resources():

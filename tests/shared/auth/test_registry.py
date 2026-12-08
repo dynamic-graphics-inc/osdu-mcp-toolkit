@@ -5,14 +5,14 @@ from unittest.mock import patch
 
 import pytest
 
-from osdu_wireline.shared.auth import (
+from osdu_mcp_toolkit.shared.auth import (
     check_credentials,
     get_auth_provider,
     reset_auth_provider,
 )
-from osdu_wireline.shared.auth.authorization_code import AuthorizationCodeProvider
-from osdu_wireline.shared.clients import OsduClient
-from osdu_wireline.shared.exceptions import OSMCPAuthError
+from osdu_mcp_toolkit.shared.auth.authorization_code import AuthorizationCodeProvider
+from osdu_mcp_toolkit.shared.clients import OsduClient
+from osdu_mcp_toolkit.shared.exceptions import OSMCPAuthError
 from tests.conftest import OSDU_TEST_ENV, StaticTokenProvider, install_provider
 
 
@@ -95,7 +95,7 @@ def test_construction_is_deferred_until_first_use():
     a tool actually needs a token.
     """
     with patch.dict(os.environ, {}, clear=True):
-        with patch("osdu_wireline.shared.auth.registry._build_provider") as build:
+        with patch("osdu_mcp_toolkit.shared.auth.registry._build_provider") as build:
             reset_auth_provider()
 
             build.assert_not_called()
@@ -137,7 +137,7 @@ async def test_server_starts_without_any_credentials():
     Building the provider eagerly would stop the server from starting; the
     error belongs on the first tool call instead.
     """
-    from osdu_wireline.server import app_lifespan, mcp
+    from osdu_mcp_toolkit.server import app_lifespan, mcp
 
     with patch.dict(os.environ, {}, clear=True):
         async with app_lifespan(mcp):
@@ -147,7 +147,7 @@ async def test_server_starts_without_any_credentials():
 
 async def test_lifespan_releases_the_provider_on_shutdown():
     """Shutting the server down clears the shared provider."""
-    from osdu_wireline.server import app_lifespan, mcp
+    from osdu_mcp_toolkit.server import app_lifespan, mcp
 
     with patch.dict(os.environ, OSDU_TEST_ENV):
         async with app_lifespan(mcp):

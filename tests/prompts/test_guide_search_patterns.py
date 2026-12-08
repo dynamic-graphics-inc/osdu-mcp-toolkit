@@ -2,8 +2,8 @@
 
 import pytest
 
-from osdu_wireline.prompts import guide_search_patterns
-from osdu_wireline.tools import search as search_tools
+from osdu_mcp_toolkit.prompts import guide_search_patterns
+from osdu_mcp_toolkit.tools import search as search_tools
 
 
 @pytest.mark.asyncio

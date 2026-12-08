@@ -1,1 +1,1 @@
-"""Tests for OSDU Wireline prompts."""
+"""Tests for OSDU MCP Toolkit prompts."""
