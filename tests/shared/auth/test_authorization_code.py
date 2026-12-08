@@ -257,7 +257,8 @@ async def test_rejection_logs_entra_description(user_env, caplog):
     ("error", "codes", "expected"),
     [
         ("invalid_client", [7000218], "Allow public client flows"),
-        ("invalid_request", [7000215], "Allow public client flows"),
+        ("invalid_request", [7000215], "client secret: it is wrong or expired"),
+        ("invalid_request", [7000222], "client secret: it is wrong or expired"),
         ("invalid_scope", [], "OSDU_AUTH_SCOPE"),
         ("invalid_request", [65001], "OSDU_AUTH_SCOPE"),
         ("invalid_request", [90002], "OSDU_AUTH_DISCOVERY_URL"),
