@@ -12,13 +12,16 @@ from .authorization_code import AuthorizationCodeProvider
 from .base import AuthenticationMode, CredentialProvider
 
 _SETUP_MESSAGE = (
-    f"OSDU_GRANT_TYPE must be set to {AuthenticationMode.AUTHORIZATION_CODE.value}. Configure:\n\n"
-    f"    OSDU_GRANT_TYPE={AuthenticationMode.AUTHORIZATION_CODE.value}\n"
+    f"OSDU_GRANT_TYPE must be set to {AuthenticationMode.AUTHORIZATION_CODE}. Configure:\n\n"
+    f"    OSDU_GRANT_TYPE={AuthenticationMode.AUTHORIZATION_CODE}\n"
     "    OSDU_BASE_URL=<base_url>\n"
     "    OSDU_PARTITION_ID=<partition>\n"
     "    OSDU_AUTH_CLIENT_ID=<azure_client_id>\n"
     "    OSDU_AUTH_DISCOVERY_URL=https://login.microsoftonline.com/<tenant_id>\n"
     "    OSDU_AUTH_SCOPE=<osdu_app_id>/.default\n\n"
+    "  For an app registration that requires a client secret, also set:\n\n"
+    "    OSDU_AUTH_CLIENT_SECRET=<client_secret_value>\n"
+    "    OSDU_AUTH_REDIRECT_URL=http://localhost:<port>\n\n"
     "  See: https://github.com/dan-costello/osdu-wireline#authentication"
 )
 
@@ -33,7 +36,7 @@ def _build_provider() -> CredentialProvider:
     Raises:
         OSMCPAuthError: If OSDU_GRANT_TYPE is missing or unsupported
     """
-    if get_env("OSDU_GRANT_TYPE") != AuthenticationMode.AUTHORIZATION_CODE.value:
+    if get_env("OSDU_GRANT_TYPE") != "authorization_code":
         raise OSMCPAuthError(_SETUP_MESSAGE)
     return AuthorizationCodeProvider()
 

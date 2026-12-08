@@ -9,6 +9,13 @@ the MCP stdio channel is never touched.
 MSAL owns the refresh token from then on: it rotates it, and persists it to a
 cache encrypted by the OS (DPAPI, Keychain, or libsecret), so restarts sign in
 silently. No token ever passes through configuration.
+
+When OSDU_AUTH_CLIENT_SECRET is set, the app registration is treated as a
+confidential client (a "Web" redirect URI): the same browser sign-in runs, and
+the secret is sent when the authorization code is redeemed and when tokens are
+refreshed. OSDU_AUTH_REDIRECT_URL then names the registered redirect URI, which
+must be http://localhost or http://127.0.0.1, with or without a port and path.
+Without a secret the app stays a public client, as before.
 """
 
 import asyncio
@@ -16,14 +23,16 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Union
+from urllib.parse import urlparse
 
 import msal
 import msal_extensions
 import requests
+from msal.oauth2cli.authcode import AuthCodeReceiver
 
-from ..env import require_env
-from ..exceptions import OSMCPAuthError, OSMCPConfigError
+from ..env import get_env
+from ..exceptions import OSMCPAuthError
 
 logger = logging.getLogger(__name__)
 
@@ -39,17 +48,24 @@ _SIGN_IN_RETRY_SECONDS = 60
 
 _CACHE_PATH = Path.home() / ".osdu-wireline" / "msal_token_cache.bin"
 
-# MSAL adds these to every request itself and rejects them when passed in.
+# MSAL adds these to every request itself, and rejects them if passed.
 _RESERVED_SCOPES = {"offline_access", "openid", "profile"}
-
 
 # Errors that a fresh interactive sign-in resolves.
 _SIGN_IN_ERRORS = {"invalid_grant", "interaction_required"}
 
 # AADSTS codes that call for specific guidance rather than the generic message.
-_NEEDS_SECRET_CODES = {7000215, 7000218}
+_MISSING_SECRET_CODES = {7000218}
+_INVALID_SECRET_CODES = {7000215, 7000222}
 _SCOPE_CODES = {65001, 70011}
 _UNKNOWN_TENANT_CODES = {90002}
+_REDIRECT_MISMATCH_CODES = {50011, 500113}
+
+# The hosts MSAL's local redirect listener can serve; it binds 127.0.0.1.
+_LOOPBACK_HOSTS = {"localhost", "127.0.0.1"}
+
+# Either kind of MSAL client; both share the sign-in and silent-refresh calls.
+_MsalApp = Union[msal.PublicClientApplication, msal.ConfidentialClientApplication]
 
 _AUTHORITY_MESSAGE = (
     "Azure did not recognize the authority. Please verify "
@@ -83,6 +99,19 @@ class _UserConfig:
     client_id: str
     authority: str
     scopes: list[str]
+    # Set for a confidential client; None keeps the public-client behaviour.
+    client_secret: str | None = None
+    # The registered redirect URI; None lets the listener pick a free port.
+    redirect_uri: str | None = None
+
+    def __repr__(self) -> str:
+        """Describe the settings without ever showing the secret."""
+        secret = "set" if self.client_secret else "unset"
+        return (
+            f"_UserConfig(client_id={self.client_id!r}, "
+            f"authority={self.authority!r}, scopes={self.scopes!r}, "
+            f"client_secret={secret}, redirect_uri={self.redirect_uri!r})"
+        )
 
 
 class AuthorizationCodeProvider:
@@ -92,7 +121,7 @@ class AuthorizationCodeProvider:
         """Initialize the provider; nothing is acquired until first use."""
         self._access_token: str | None = None
         self._expires_at = 0.0
-        self._app: msal.PublicClientApplication | None = None
+        self._app: _MsalApp | None = None
         self._lock = asyncio.Lock()
         # The last failed sign-in, and when the browser may open again.
         self._sign_in_failure: OSMCPAuthError | None = None
@@ -152,7 +181,7 @@ class AuthorizationCodeProvider:
                     config.scopes, account=accounts[0]
                 )
             if result is None or result.get("error") in _SIGN_IN_ERRORS:
-                result = self._sign_in_once(app, config.scopes)
+                result = self._sign_in_once(app, config)
         except requests.RequestException:
             raise OSMCPAuthError(_NETWORK_MESSAGE)
         except msal_extensions.persistence.PersistenceError:
@@ -165,9 +194,7 @@ class AuthorizationCodeProvider:
         logger.info("Azure token obtained for signed-in user")
         return access_token, int(result.get("expires_in", 3600))
 
-    def _sign_in_once(
-        self, app: msal.PublicClientApplication, scopes: list[str]
-    ) -> dict[str, Any]:
+    def _sign_in_once(self, app: _MsalApp, config: _UserConfig) -> dict[str, Any]:
         """Sign in, unless a recent attempt failed.
 
         A tool call can request several tokens, so without this every request
@@ -176,8 +203,8 @@ class AuthorizationCodeProvider:
         an abandoned sign-in may be retried after a short wait.
 
         Args:
-            app: MSAL public client
-            scopes: Scopes to request
+            app: MSAL public or confidential client
+            config: Sign-in settings
 
         Returns:
             MSAL's token result
@@ -189,7 +216,10 @@ class AuthorizationCodeProvider:
             raise self._sign_in_failure
 
         try:
-            result = _sign_in(app, scopes)
+            if isinstance(app, msal.ConfidentialClientApplication):
+                result = _sign_in_confidential(app, config)
+            else:
+                result = _sign_in(app, config.scopes)
             if "error" in result or "access_token" not in result:
                 raise _SignInRejectedError(_describe_failure(result))
         except _SignInRejectedError as e:
@@ -213,17 +243,64 @@ def _read_config() -> _UserConfig:
     Raises:
         OSMCPAuthError: If a required setting is missing
     """
-    try:
-        client_id = require_env("OSDU_AUTH_CLIENT_ID")
-        authority = require_env("OSDU_AUTH_DISCOVERY_URL")
-        scope = require_env("OSDU_AUTH_SCOPE")
-    except OSMCPConfigError as e:
-        raise OSMCPAuthError(str(e)) from e
+    client_id = get_env("OSDU_AUTH_CLIENT_ID")
+    # The authority URL, e.g. https://login.microsoftonline.com/<tenant-id>.
+    # It carries both the tenant and the cloud, so sovereign clouds need no
+    # separate setting.
+    authority = get_env("OSDU_AUTH_DISCOVERY_URL")
+    # The OSDU resource, e.g. <osdu-app-id>/.default. It has no default: the
+    # signing-in client is often another app (such as the Azure CLI), so
+    # deriving the resource from OSDU_AUTH_CLIENT_ID would request a token for
+    # the wrong API.
+    scope = get_env("OSDU_AUTH_SCOPE")
+    if not client_id or not authority or not scope:
+        raise OSMCPAuthError(
+            "OSDU_AUTH_CLIENT_ID, OSDU_AUTH_DISCOVERY_URL, and OSDU_AUTH_SCOPE are "
+            "required for user sign-in"
+        )
+
     scopes = [s for s in scope.split() if s not in _RESERVED_SCOPES]
 
+    # Optional: makes this a confidential client (an app registration whose
+    # redirect URI is on the "Web" platform, which Entra requires a secret for).
+    client_secret = get_env("OSDU_AUTH_CLIENT_SECRET")
+    redirect_uri = get_env("OSDU_AUTH_REDIRECT_URL")
+    if redirect_uri:
+        redirect_uri = redirect_uri.strip()
+        _loopback_port(redirect_uri)  # Fail early on a URI we cannot serve.
+
     return _UserConfig(
-        client_id=client_id, authority=authority.rstrip("/"), scopes=scopes
+        client_id=client_id,
+        authority=authority.rstrip("/"),
+        scopes=scopes,
+        client_secret=client_secret,
+        redirect_uri=redirect_uri,
     )
+
+
+def _loopback_port(redirect_uri: str) -> int:
+    """Return the port to listen on for a loopback redirect URI.
+
+    Args:
+        redirect_uri: The registered redirect URI
+
+    Returns:
+        Its port, or 0 (any free port) when it names none
+
+    Raises:
+        OSMCPAuthError: If the URI is not an http loopback address
+    """
+    parsed = urlparse(redirect_uri)
+    if parsed.scheme != "http" or parsed.hostname not in _LOOPBACK_HOSTS:
+        raise OSMCPAuthError(
+            "OSDU_AUTH_REDIRECT_URL must be an http://localhost or "
+            "http://127.0.0.1 address, e.g. http://localhost:8400, because the "
+            "server receives the sign-in on this machine"
+        )
+    try:
+        return parsed.port or 0
+    except ValueError:
+        raise OSMCPAuthError("OSDU_AUTH_REDIRECT_URL has an invalid port")
 
 
 def _build_cache() -> msal.SerializableTokenCache:
@@ -245,26 +322,109 @@ def _build_cache() -> msal.SerializableTokenCache:
     return msal_extensions.PersistedTokenCache(persistence)
 
 
-def _build_app(config: _UserConfig) -> msal.PublicClientApplication:
-    """Build the MSAL public client for the configured app registration.
+def _build_app(config: _UserConfig) -> _MsalApp:
+    """Build the MSAL client for the configured app registration.
 
     Args:
         config: Sign-in settings
 
     Returns:
-        A public client backed by the encrypted cache
+        A confidential client when a secret is configured, otherwise a public
+        client; either is backed by the encrypted cache
 
     Raises:
         OSMCPAuthError: If the authority is not recognized
     """
     cache = _build_cache()
     try:
+        if config.client_secret:
+            logger.info("Using a confidential client (OSDU_AUTH_CLIENT_SECRET set)")
+            return msal.ConfidentialClientApplication(
+                config.client_id,
+                client_credential=config.client_secret,
+                authority=config.authority,
+                token_cache=cache,
+            )
         return msal.PublicClientApplication(
             config.client_id, authority=config.authority, token_cache=cache
         )
     except ValueError:
         # MSAL raises ValueError when authority discovery fails.
         raise OSMCPAuthError(_AUTHORITY_MESSAGE)
+
+
+def _sign_in_confidential(
+    app: msal.ConfidentialClientApplication, config: _UserConfig
+) -> dict[str, Any]:
+    """Sign the user in through the system browser, redeeming with the secret.
+
+    MSAL's interactive helper exists only for public clients, so this runs the
+    same steps directly: start an auth code flow (with PKCE), receive the
+    response on a loopback listener, and redeem the code, which sends the
+    client secret.
+
+    Args:
+        app: MSAL confidential client
+        config: Sign-in settings
+
+    Returns:
+        MSAL's token result
+
+    Raises:
+        OSMCPAuthError: If the sign-in was not completed
+    """
+    for account in app.get_accounts():
+        app.remove_account(account)
+
+    port = _loopback_port(config.redirect_uri) if config.redirect_uri else 0
+
+    def no_browser(_auth_uri: str) -> None:
+        raise _SignInIncompleteError
+
+    try:
+        receiver = AuthCodeReceiver(port=port)
+    except OSError:
+        raise OSMCPAuthError(
+            f"Could not listen on port {port} for the sign-in redirect. "
+            "Free the port or change OSDU_AUTH_REDIRECT_URL"
+        )
+
+    with receiver:
+        # Without a configured URI, use the port the listener was given.
+        redirect_uri = config.redirect_uri or f"http://localhost:{receiver.get_port()}"
+        flow = app.initiate_auth_code_flow(
+            config.scopes,
+            redirect_uri=redirect_uri,
+            prompt="select_account",
+            # MSAL's listener accepts the response only as a form POST.
+            response_mode="form_post",
+        )
+        if "error" in flow:
+            return flow
+
+        logger.info("Opening a browser to sign in to OSDU")
+        try:
+            auth_response = receiver.get_auth_response(
+                auth_uri=flow["auth_uri"],
+                state=flow["state"],
+                timeout=_SIGN_IN_TIMEOUT_SECONDS,
+                auth_uri_callback=no_browser,
+            )
+        except _SignInIncompleteError:
+            raise OSMCPAuthError(_SIGN_IN_INCOMPLETE_MESSAGE)
+
+    # None means a timeout or a response whose state did not match.
+    if not auth_response or auth_response.get("error") == "access_denied":
+        raise OSMCPAuthError(_SIGN_IN_INCOMPLETE_MESSAGE)
+    if "error" in auth_response:
+        return auth_response
+
+    result = app.acquire_token_by_auth_code_flow(flow, auth_response)
+
+    username = result.get("id_token_claims", {}).get("preferred_username")
+    if username:
+        logger.info(f"Signed in to OSDU as {username}")
+    return result
 
 
 def _sign_in(app: msal.PublicClientApplication, scopes: list[str]) -> dict[str, Any]:
@@ -325,11 +485,21 @@ def _describe_failure(result: dict[str, Any]) -> str:
         f"{' '.join(description)}"
     )
 
-    if codes & _NEEDS_SECRET_CODES:
+    if codes & _MISSING_SECRET_CODES:
         return (
-            "This app registration requires a client secret. User sign-in needs "
-            "a public client: enable 'Allow public client flows' on the app "
-            "registration"
+            "This app registration requires a client secret. Set "
+            "OSDU_AUTH_CLIENT_SECRET, or enable 'Allow public client flows' on "
+            "the app registration"
+        )
+    if codes & _INVALID_SECRET_CODES:
+        return (
+            "Azure rejected the client secret: it is wrong or expired. Please "
+            "verify OSDU_AUTH_CLIENT_SECRET (the secret's value, not its ID)"
+        )
+    if codes & _REDIRECT_MISMATCH_CODES:
+        return (
+            "The redirect URI does not match the app registration. Set "
+            "OSDU_AUTH_REDIRECT_URL to a redirect URI registered on the app"
         )
     if codes & _SCOPE_CODES or error == "invalid_scope":
         return (
