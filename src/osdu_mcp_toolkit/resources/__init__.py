@@ -12,7 +12,6 @@ ResourceDir = namedtuple("ResourceDir", ["directory", "scheme", "label"])
 # Get the resources directory path
 RESOURCES_DIR = Path(__file__).parent
 RESOURCE_DIRS = [
-    ResourceDir(RESOURCES_DIR / "templates", "template", "Template"),
     ResourceDir(RESOURCES_DIR / "references", "reference", "Reference"),
 ]
 

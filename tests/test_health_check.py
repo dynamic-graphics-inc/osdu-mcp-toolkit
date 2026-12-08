@@ -19,12 +19,9 @@ def _info_url(service: OSMCPService) -> str:
     return urljoin(SERVER_URL, get_service_info_endpoint(service))
 
 
-def _mock_all_services(mocked: aioresponses, payload=None, skip=None):
-    """Register a healthy info response for every OSDU service."""
-    for service in OSMCPService:
-        if skip is not None and service is skip:
-            continue
-        mocked.get(_info_url(service), payload=payload or {"version": "1.0.0"})
+def _mock_all_services(mocked: aioresponses, payload=None):
+    """Register a healthy info response for every probed OSDU service."""
+    mocked.get(_info_url(OSMCPService.SEARCH), payload=payload or {"version": "1.0.0"})
 
 
 @pytest.mark.asyncio
@@ -72,16 +69,13 @@ async def test_health_check_auth_failure(osdu_env):
 async def test_health_check_service_unhealthy(osdu_env):
     """Test health check flags a service that returns an error."""
     with aioresponses() as mocked:
-        _mock_all_services(mocked, skip=OSMCPService.STORAGE)
         mocked.get(
-            _info_url(OSMCPService.STORAGE), status=503, body="Service unavailable"
+            _info_url(OSMCPService.SEARCH), status=503, body="Service unavailable"
         )
 
         result = await health_check()
 
-        assert result["services"]["storage"].startswith("unhealthy")
-        assert result["services"]["search"] == "healthy"
-        assert result["services"]["legal"] == "healthy"
+        assert result["services"]["search"].startswith("unhealthy")
 
 
 @pytest.mark.asyncio

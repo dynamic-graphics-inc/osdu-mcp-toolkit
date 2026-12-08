@@ -1,6 +1,6 @@
 """Health check tool for OSDU MCP Toolkit.
 
-This module implements the health check tool as defined in ADR-007.
+Reports authentication status and the reachability of the search service.
 """
 
 from datetime import UTC, datetime
@@ -74,16 +74,13 @@ async def _check_services(
     Returns:
         Dictionary of service health status
     """
-    # Check all defined OSDU services
-    services = list(OSMCPService)
+    # Reservoir DDMS is not probed; search backs every other tool
+    services = [OSMCPService.SEARCH]
     health_status = {}
     version_info = {}
 
     for service in services:
         name = service.name.lower()
-
-        if "ddms" in name:
-            continue
         try:
             # Get the correct info endpoint for each service
             endpoint = get_service_info_endpoint(service)
@@ -99,7 +96,6 @@ async def _check_services(
         except Exception as e:
             # Mark service as unhealthy if request fails
             health_status[name] = f"unhealthy: {e!s}"
-            # TODO: Add logging here to debug the actual error
 
     # Add version info to result if collected
     if include_versions and version_info:

@@ -1,6 +1,8 @@
 """OSDU MCP Toolkit - MCP server for OSDU platform integration."""
 
-from .prompts import guide_record_lifecycle, guide_search_patterns
+from importlib.metadata import version
 
-__version__ = "0.9.0"
-__all__ = ["guide_record_lifecycle", "guide_search_patterns"]
+from .prompts import guide_search_patterns
+
+__version__ = version("osdu-mcp-toolkit")
+__all__ = ["guide_search_patterns"]

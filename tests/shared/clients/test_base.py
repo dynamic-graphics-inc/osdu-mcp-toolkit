@@ -237,11 +237,11 @@ async def test_osdu_client_prefixes_service_base_path(mock_auth):
     from osdu_mcp_toolkit.shared.service_urls import OSMCPService
 
     class StubClient(OsduClient):
-        service = OSMCPService.STORAGE
+        service = OSMCPService.SEARCH
 
     with aioresponses() as mocked:
         mocked.get(
-            "https://test-osdu.com/api/storage/v2/records/abc", payload={"id": "abc"}
+            "https://test-osdu.com/api/search/v2/records/abc", payload={"id": "abc"}
         )
 
         client = StubClient(mock_auth)
@@ -256,10 +256,10 @@ async def test_osdu_client_prefixes_service_base_path(mock_auth):
 async def test_osdu_client_without_service_does_not_prefix(mock_auth):
     """The base client leaves fully-qualified paths alone, as health_check needs."""
     with aioresponses() as mocked:
-        mocked.get("https://test-osdu.com/api/storage/v2/info", payload={"ok": True})
+        mocked.get("https://test-osdu.com/api/search/v2/info", payload={"ok": True})
 
         client = OsduClient(mock_auth)
-        result = await client.get("/api/storage/v2/info")
+        result = await client.get("/api/search/v2/info")
 
         assert result == {"ok": True}
 

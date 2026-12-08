@@ -113,14 +113,12 @@ the accessors in `shared/env.py`:
 |----------|---------|
 | `get_env` | String value, or a default when unset or empty |
 | `require_env` | String value, or `OSMCPConfigError` naming the variable |
-| `get_env_bool` | True for `true`, `yes`, or `1`; otherwise False |
 
 | Test Scenario | Purpose | Method |
 |---------------|---------|--------|
 | Value lookup | Read values by literal variable name | Set env var and verify retrieval |
 | Default fallback | Return defaults when unset or empty | Test with no env set |
 | Required config error | Error names the missing variable | `require_env` with nothing set |
-| Boolean truth table | Only true/yes/1 enable a flag | Parametrized env values |
 | Numeric parsing | Parse ints, fall back when unparseable | Set numeric and garbage values |
 
 ### HTTP Client Tests (`shared/clients/test_base.py`)
@@ -149,9 +147,9 @@ the accessors in `shared/env.py`:
 
 | Test Scenario | Purpose | Method |
 |---------------|---------|--------|
-| All services healthy | Verify successful health check | Mock all service responses |
+| Search healthy | Verify successful health check | Mock the search info response |
 | Authentication failure | Handle auth errors | Mock auth failure |
-| Service unavailable | Report unhealthy services | Mock service errors |
+| Search unavailable | Report the unhealthy service | Mock a 503 from search |
 | No service check | Skip service checks | Test with include_services=False |
 | Version information | Include service versions | Test with include_version_info=True |
 

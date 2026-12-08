@@ -382,21 +382,6 @@ async def resolve_reference_id(
     )
 
 
-async def resolve_country_id(country_name: str) -> Ambiguous | NotFound | Resolved:
-    """Resolve a country name, alias, or record id to a GeoPoliticalEntity id."""
-    return await resolve_reference_id(COUNTRY, country_name)
-
-
-async def resolve_basin_id(basin_name: str) -> Ambiguous | NotFound | Resolved:
-    """Resolve a basin name or record id to a Basin record id."""
-    return await resolve_reference_id(BASIN, basin_name)
-
-
-async def resolve_field_id(field_name: str) -> Ambiguous | NotFound | Resolved:
-    """Resolve a field name or record id to a Field record id."""
-    return await resolve_reference_id(FIELD, field_name)
-
-
 def geo_context_clause(lookup: ReferenceLookup, record_ids: list[str]) -> str:
     """Build the nested GeoContexts clause matching records against `record_ids`.
 
