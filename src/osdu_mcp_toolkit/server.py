@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 
-from .prompts import guide_record_lifecycle, guide_search_patterns
+from .prompts import guide_search_patterns
 from .resources import get_workflow_resources
 from .shared.auth import reset_auth_provider
 from .shared.env import require_env
@@ -60,15 +60,10 @@ def verify_startup() -> None:
 
 
 SERVER_INSTRUCTIONS = """
-OSDU MCP Toolkit bridges AI assistants to OSDU platform services: partitions, entitlements,
-legal tags, schemas, search, storage, and Reservoir DDMS.
+OSDU MCP Toolkit gives AI assistants read-only access to OSDU well, seismic and
+Reservoir DDMS data through typed search tools.
 
 Start with `health_check` to confirm connectivity and authentication before other operations.
-
-Write operations (create, update) and delete operations (delete, purge) are disabled by
-default and must be enabled separately via the OSDU_MCP_ENABLE_WRITE_MODE and
-OSDU_MCP_ENABLE_DELETE_MODE environment variables. Calls to protected tools fail with a
-permission error until the matching gate is enabled.
 
 Read the `reference://quick-start-workflows.md` resource for common workflows and operational
 tips."""
@@ -84,7 +79,6 @@ for resource in get_workflow_resources():
 
 # Register prompts
 mcp.prompt()(guide_search_patterns)
-mcp.prompt()(guide_record_lifecycle)
 
 # Register tools
 mcp.tool()(health_check)

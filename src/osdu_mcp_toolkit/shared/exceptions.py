@@ -1,6 +1,6 @@
 """Error handling architecture for OSDU MCP Toolkit.
 
-This module implements the exception hierarchy as defined in ADR-004.
+This module implements the exception hierarchy.
 """
 
 from collections.abc import Callable, Coroutine

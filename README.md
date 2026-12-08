@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green)](https://modelcontextprotocol.io)
 
-A Model Context Protocol (MCP) server that provides AI assistants with access to OSDU platform capabilities.
+A Model Context Protocol (MCP) server that gives AI assistants read-only search over OSDU well, seismic and Reservoir DDMS data.
 
 > *An independent project. Not affiliated with, endorsed by, or an official product of The Open Group or the OSDU Forum. OSDU is a trademark of The Open Group.*
 
@@ -27,9 +27,18 @@ A Model Context Protocol (MCP) server that provides AI assistants with access to
 
 ## Purpose
 
-This server enables AI assistants to interact with OSDU platform services including search, data management, and schema operations through the MCP protocol.  
+The server covers two OSDU services, read-only:
 
-Forked from [OSDU MCP Server](https://github.com/danielscholl/osdu-mcp-server) to help me learn more about MCP and OSDU in general.
+- **Search service**: typed tools that find wells, well trajectories, well logs, marker sets,
+  seismic trace data and seismic datasets. Each tool targets one OSDU kind, takes plain
+  arguments (bounding box, country, basin, field, source, name) and returns a declared set of
+  fields, so the assistant never writes Elasticsearch queries.
+- **Reservoir DDMS**: list the dataspaces in the partition and the files inside each one.
+
+It does not create, update or delete data, and it does not expose the other OSDU services
+(storage, legal, schema, entitlements, partition).
+
+Originally derived from [OSDU MCP Server](https://github.com/danielscholl/osdu-mcp-server) (Apache-2.0).
 
 ## Configuration
 
@@ -101,67 +110,29 @@ option, and [Domain Configuration](./docs/authentication/domain.md) for ACL data
 ## Usage
 
 ### Prompts
-- **guide_search_patterns**: Search pattern guidance for OSDU operations with Elasticsearch syntax examples
-- **guide_record_lifecycle**: Complete record lifecycle workflow, from creation through cleanup
+- **guide_search_patterns**: Worked examples for each search tool
 
 ### Resources
 - **reference://quick-start-workflows.md**: Common workflows and operational tips
-- **reference://acl-format-examples.json**: ACL format examples for different OSDU environments
-- **reference://search-query-patterns.json**: Proven search query patterns for record validation
-- **template://legal-tag-template.json**: Working legal tag template structure
-- **template://processing-parameter-record.json**: Complete record template for ProcessingParameterType
 
 ### Tools
 
 #### Foundation
-- **health_check**: Check OSDU platform connectivity and service health
-
-#### Partition Service
-- **partition_list**: List all accessible OSDU partitions
-- **partition_get**: Retrieve configuration for a specific partition
-- **partition_create**: Create a new partition (write-protected)
-- **partition_update**: Update partition properties (write-protected)
-- **partition_delete**: Delete a partition (write-protected)
-
-#### Entitlements Service
-- **entitlements_mine**: Get groups for the current authenticated user
-
-#### Legal Service
-- **legaltag_list**: List all legal tags
-- **legaltag_get**: Get specific legal tag
-- **legaltag_get_properties**: Get allowed property values
-- **legaltag_search**: Search legal tags with filters
-- **legaltag_batch_retrieve**: Get multiple tags at once
-- **legaltag_create**: Create new legal tag (write-protected)
-- **legaltag_update**: Update legal tag (write-protected)
-- **legaltag_delete**: Delete legal tag (delete-protected)
-
-#### Schema Service
-- **schema_list**: List available schemas with optional filtering
-- **schema_get**: Retrieve complete schema by ID
-- **schema_search**: Advanced schema discovery with rich filtering and text search
-- **schema_create**: Create a new schema (write-protected)
-- **schema_update**: Update an existing schema (write-protected)
+- **health_check**: Check OSDU connectivity, authentication and search service health
 
 #### Search Service
 Typed, domain-specific tools. Each targets a single OSDU kind and returns a
-declared set of fields.
-- **query_wells**: Find wells by bounding box, country, basin or source
+declared set of fields. `country`, `basin` and `field` accept names, aliases or record IDs.
+- **query_wells**: Find wells by bounding box, country, basin, field or source
 - **query_well_trajectories**: Trajectories for a list of well IDs, a field, or both
 - **query_well_logs**: Well logs for a list of well IDs, a field, or both, including the curves each log holds
 - **query_well_marker_sets**: Marker sets for a list of well IDs, a field, or both, including the top picks themselves
-- **query_seismic_trace_data**: Find seismic trace data by bounding box, country, basin, source or name
+- **query_seismic_trace_data**: Find seismic trace data by bounding box, country, basin, field, source or name
 - **query_seismic_datasets**: Resolve dataset IDs to their file locations
 
-#### Storage Service
-- **storage_create_update_records**: Create or update records (write-protected)
-- **storage_get_record**: Get latest version of a record by ID
-- **storage_get_record_version**: Get specific version of a record
-- **storage_list_record_versions**: List all versions of a record
-- **storage_query_records_by_kind**: Get record IDs of a specific kind
-- **storage_fetch_records**: Retrieve multiple records at once
-- **storage_delete_record**: Logically delete a record (delete-protected)
-- **storage_purge_record**: Permanently delete a record (delete-protected)
+#### Reservoir DDMS Service
+- **query_available_dataspaces**: List the partition's Reservoir DDMS dataspaces, optionally filtered by a name pattern
+- **query_dataspace_files**: List the files in a dataspace, optionally filtered by a name pattern
 
 ## Environment Variables
 
@@ -184,17 +155,8 @@ without them.
 | `OSDU_AUTH_CLIENT_SECRET` | No | — | Client secret value, for app registrations that require one. Selects the [client secret](#client-secret) option |
 | `OSDU_AUTH_REDIRECT_URL` | No | `http://localhost:<free port>` | Registered `http://localhost` or `http://127.0.0.1` redirect URI. Used only with the client secret option |
 
-Settings that configure *this server* rather than the connection (the write and delete gates,
-the log level) keep the `OSDU_MCP_` prefix.
-
-**Write and delete protection** — the tools marked write-protected and delete-protected above are
-disabled by default and must be enabled explicitly. The two gates are separate, so you can allow
-data creation and updates while keeping strict control over destructive operations.
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `OSDU_MCP_ENABLE_WRITE_MODE` | No | `false` | Enables create and update operations across all services |
-| `OSDU_MCP_ENABLE_DELETE_MODE` | No | `false` | Enables delete and purge operations |
+Settings that configure *this server* rather than the connection (the log level) keep the
+`OSDU_MCP_` prefix.
 
 **Logging**
 
@@ -207,14 +169,10 @@ indented `key=value` continuation line beneath the message, so a line can be rea
 grepped by field:
 
 ```text
-INFO     osdu_mcp_toolkit.tools.partition.get: Partition get requested
-    tool=partition_get action=partition_get_request partition_id=opendes include_sensitive=False
-
-WARNING  osdu_mcp_toolkit.shared.clients.storage_client: Deleting record
-    record_id=opendes:doc:123 operation=delete_record destructive=True
+INFO     osdu_mcp_toolkit.shared.clients.search_client: Executing search query: data.Source:"Public"
+    query='data.Source:"Public"' kind=osdu:wks:master-data--Well:* limit=50 operation=search_query
 ```
 
 Values containing spaces, quotes, or `=` are quoted. For `ERROR` entries the traceback follows the
 fields.
 
-Boolean variables accept `true`, `yes`, or `1` (case-insensitive); anything else is false.

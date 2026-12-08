@@ -48,19 +48,3 @@ def require_env(name: str) -> str:
             f"Required configuration not found. Set environment variable {name}"
         )
     return value
-
-
-def get_env_bool(name: str, default: bool = False) -> bool:
-    """Read a boolean environment variable.
-
-    Args:
-        name: Environment variable name
-        default: Value to return when the variable is unset
-
-    Returns:
-        True for "true", "yes", or "1" (case-insensitive); False otherwise
-    """
-    value = os.environ.get(name)
-    if value is None:
-        return default
-    return value.strip().lower() in ("true", "yes", "1")

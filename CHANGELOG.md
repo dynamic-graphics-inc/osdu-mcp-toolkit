@@ -38,6 +38,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other OSDU apps. Server-only settings (`OSDU_MCP_ENABLE_WRITE_MODE`,
   `OSDU_MCP_ENABLE_DELETE_MODE`, `OSDU_MCP_LOG_LEVEL`) keep their prefix.
 
+
+### Removed
+
+* **Unregistered tools and the code behind them.** The partition, entitlements, legal, schema
+  and storage tools, and their service clients, were never registered with the server and
+  have been deleted, along with the `OSDU_MCP_ENABLE_WRITE_MODE` and
+  `OSDU_MCP_ENABLE_DELETE_MODE` gates that only they used. The server is read-only.
+* **The `guide_record_lifecycle` prompt** and the `template://legal-tag-template.json`,
+  `template://processing-parameter-record.json`, `reference://acl-format-examples.json` and
+  `reference://search-query-patterns.json` resources, which described the removed tools.
+  `reference://quick-start-workflows.md` now covers the search tools.
+* **`health_check` probes only the search service.** It previously probed the info endpoint of
+  every OSDU service, most of which the server does not use.
 ### Removed
 
 * **Manual token and `DefaultAzureCredential` authentication.** `OSDU_USER_TOKEN`,

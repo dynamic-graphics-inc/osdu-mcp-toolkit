@@ -1,14 +1,8 @@
 """Tests for the MCP server integration."""
 
+import pytest
+
 from osdu_mcp_toolkit.server import mcp
-from osdu_mcp_toolkit.tools.health_check import health_check
-from osdu_mcp_toolkit.tools.schema import (
-    schema_create,
-    schema_get,
-    schema_list,
-    schema_search,
-    schema_update,
-)
 
 
 def test_server_instance():
@@ -17,18 +11,27 @@ def test_server_instance():
     assert mcp.name == "OSDU MCP Toolkit"
 
 
-def test_tools_registered():
-    """Test that tools are registered with the server."""
-    # The health_check function should be registered
-    # This is a basic test to ensure the server setup is correct
-    assert health_check is not None
+@pytest.mark.asyncio
+async def test_tools_registered():
+    """Exactly the health check and the typed search tools are registered."""
+    names = {tool.name for tool in await mcp.list_tools()}
 
-    # Verify schema tools are available
-    assert schema_list is not None
-    assert schema_get is not None
-    assert schema_search is not None
-    assert schema_create is not None
-    assert schema_update is not None
+    assert names == {
+        "health_check",
+        "query_wells",
+        "query_well_trajectories",
+        "query_well_logs",
+        "query_well_marker_sets",
+        "query_seismic_trace_data",
+        "query_seismic_datasets",
+        "query_available_dataspaces",
+        "query_dataspace_files",
+    }
 
-    # In a real test, we would verify the tool is registered
-    # with the MCP server, but this depends on the MCP framework API
+
+@pytest.mark.asyncio
+async def test_resources_registered():
+    """Only the quick-start reference ships as a resource."""
+    uris = {str(resource.uri) for resource in await mcp.list_resources()}
+
+    assert uris == {"reference://quick-start-workflows.md"}

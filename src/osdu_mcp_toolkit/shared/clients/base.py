@@ -1,7 +1,7 @@
 """HTTP client for OSDU API interactions.
 
 This module implements an async HTTP client with connection pooling
-and retry logic as defined in ADR-005.
+and retry logic.
 """
 
 import asyncio
@@ -187,34 +187,6 @@ class OsduClient:
             data = kwargs.pop("json", None)
         kwargs["json"] = data
         return await self._make_request("POST", path, **kwargs)
-
-    async def put(self, path: str, data: Any = None, **kwargs: Any) -> dict[str, Any]:
-        """PUT request with retry logic.
-
-        Args:
-            path: API path
-            data: Request body data, also accepted as a json= keyword
-            **kwargs: Additional request parameters
-
-        Returns:
-            Response data as dictionary
-        """
-        if data is None:
-            data = kwargs.pop("json", None)
-        kwargs["json"] = data
-        return await self._make_request("PUT", path, **kwargs)
-
-    async def delete(self, path: str, **kwargs: Any) -> dict[str, Any]:
-        """DELETE request with retry logic.
-
-        Args:
-            path: API path
-            **kwargs: Additional request parameters
-
-        Returns:
-            Response data as dictionary
-        """
-        return await self._make_request("DELETE", path, **kwargs)
 
     async def close(self) -> None:
         """Clean up HTTP session."""
